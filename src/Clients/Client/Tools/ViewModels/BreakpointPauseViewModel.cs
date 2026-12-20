@@ -1,6 +1,7 @@
 ﻿using Proxyfan.Domain.Rules.Rules;
 using Proxyfan.Domain.Traffic;
 using System;
+using System.Text;
 
 namespace Proxyfan.Client.Tools.ViewModels;
 
@@ -21,6 +22,12 @@ public sealed class BreakpointPauseViewModel
     ///     binary content is surfaced as base64.
     /// </summary>
     public string BodyText { get; set; }
+
+    /// <summary>
+    ///     Gets the recoverable body-edit error from the most recent resume decision, or
+    ///     <see langword="null" /> when the body encoded successfully.
+    /// </summary>
+    public string? ErrorMessage { get; private set; }
 
     /// <summary>
     ///     Gets or sets the editable headers as a multi-line string (one <c>Name: Value</c> per line).
@@ -132,6 +139,21 @@ public sealed class BreakpointPauseViewModel
 
     private byte[] BuildBody()
     {
-        return _bodyEditorState.Encode(BodyText, _originalBody);
+        ErrorMessage = null;
+
+        try
+        {
+            return _bodyEditorState.Encode(BodyText, _originalBody);
+        }
+        catch (FormatException)
+        {
+            ErrorMessage = "Body is not valid base64. The original body was sent unchanged.";
+            return [.. _originalBody];
+        }
+        catch (EncoderFallbackException)
+        {
+            ErrorMessage = "Body contains characters that cannot be encoded in the declared charset. The original body was sent unchanged.";
+            return [.. _originalBody];
+        }
     }
 }

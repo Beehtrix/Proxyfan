@@ -128,6 +128,43 @@ public sealed class BreakpointPauseViewModelTests
         await Assert.That(decision.ModifiedResponse!.Body.ToArray()).IsEquivalentTo(new byte[] { 0x6F, 0x6C, 0xE9 });
     }
 
+    [Test]
+    public async Task BuildRequestDecision_InvalidBase64Edit_ReturnsFailureWithoutThrowing()
+    {
+        var body = new byte[] { 0xFF, 0x00, 0x41, 0x10 };
+        var request = BuildRequest("POST", "https://example.com/upload", body, "application/octet-stream");
+        var pause = new BreakpointPause(Guid.NewGuid(), request);
+        var viewModel = new BreakpointPauseViewModel(pause)
+        {
+            BodyText = "not-valid-base64!!",
+        };
+
+        var decision = viewModel.BuildRequestDecision();
+
+        await Assert.That(viewModel.ErrorMessage).IsNotNull();
+        await Assert.That(decision.ModifiedRequest).IsNotNull();
+        await Assert.That(decision.ModifiedRequest!.Body.ToArray()).IsEquivalentTo(body);
+    }
+
+    [Test]
+    public async Task BuildResponseDecision_UnrepresentableCharInDeclaredEncoding_ReturnsFailureWithoutThrowing()
+    {
+        var request = BuildRequest("GET", "https://example.com/", string.Empty);
+        var responseBody = new byte[] { 0x63, 0x61, 0x66, 0xE9 };
+        var response = BuildResponse(200, "OK", responseBody, "text/plain; charset=iso-8859-1");
+        var pause = new BreakpointPause(Guid.NewGuid(), request, response);
+        var viewModel = new BreakpointPauseViewModel(pause)
+        {
+            BodyText = "€",
+        };
+
+        var decision = viewModel.BuildResponseDecision();
+
+        await Assert.That(viewModel.ErrorMessage).IsNotNull();
+        await Assert.That(decision.ModifiedResponse).IsNotNull();
+        await Assert.That(decision.ModifiedResponse!.Body.ToArray()).IsEquivalentTo(responseBody);
+    }
+
     private static HypertextTransferProtocolRequestData BuildRequest(
         string method,
         string url,

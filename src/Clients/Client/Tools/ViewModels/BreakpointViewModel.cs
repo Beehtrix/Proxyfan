@@ -28,6 +28,8 @@ public sealed partial class BreakpointViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private BreakpointPhase _phases;
     [ObservableProperty]
+    private string? _resumeError;
+    [ObservableProperty]
     private BreakpointPauseViewModel? _selectedPause;
 
     /// <summary>
@@ -83,6 +85,7 @@ public sealed partial class BreakpointViewModel : ObservableObject, IDisposable
             return;
         }
 
+        ResumeError = null;
         _inbox.Abort(pause.Pause);
     }
 
@@ -209,6 +212,7 @@ public sealed partial class BreakpointViewModel : ObservableObject, IDisposable
             return;
         }
 
+        ResumeError = null;
         BreakpointDecision decision;
         if (pause.Phase == BreakpointPhase.Request)
         {
@@ -219,6 +223,7 @@ public sealed partial class BreakpointViewModel : ObservableObject, IDisposable
             decision = pause.BuildResponseDecision();
         }
 
+        ResumeError = pause.ErrorMessage;
         _inbox.Resolve(pause.Pause, decision);
     }
 }

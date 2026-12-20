@@ -154,17 +154,25 @@
                     </Grid>
                 </Grid>
             </Grid>
-            <StackPanel Grid.Row="2" HorizontalAlignment="Right" Margin="0,8,0,0" Orientation="Horizontal">
-                <Button Command="{Binding AbortCommand}"
-                        CommandParameter="{Binding SelectedPause}"
-                        Content="{localization:Localize Key=Tools_Breakpoint_Abort}"
-                        Margin="0,0,8,0"
-                        Padding="12,4" />
-                <Button Command="{Binding ResumeCommand}"
-                        CommandParameter="{Binding SelectedPause}"
-                        Content="{localization:Localize Key=Tools_Breakpoint_Resume}"
-                        Padding="12,4" />
-            </StackPanel>
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                <TextBlock Grid.Column="0"
+                           Margin="0,0,8,0"
+                           Text="{Binding ResumeError}"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center"
+                           IsVisible="{Binding ResumeError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <StackPanel Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button Command="{Binding AbortCommand}"
+                            CommandParameter="{Binding SelectedPause}"
+                            Content="{localization:Localize Key=Tools_Breakpoint_Abort}"
+                            Margin="0,0,8,0"
+                            Padding="12,4" />
+                    <Button Command="{Binding ResumeCommand}"
+                            CommandParameter="{Binding SelectedPause}"
+                            Content="{localization:Localize Key=Tools_Breakpoint_Resume}"
+                            Padding="12,4" />
+                </StackPanel>
+            </Grid>
         </Grid>
     </Grid>
 </UserControl>
